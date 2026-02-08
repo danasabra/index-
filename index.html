@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الحروف العربية بالأيموجي</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #fff3e0;
+  direction: rtl;
+  text-align: center;
+}
+
+.screen { display: none; padding: 20px; }
+.active { display: block; }
+
+h1 { color: #ff5722; font-size: 40px; text-shadow: 2px 2px #fff; }
+.letter { font-size: 150px; color: #3f51b5; margin: 10px; font-weight: bold; }
+
+.options {
+  display: flex; justify-content: center;
+  gap: 20px; flex-wrap: wrap;
+}
+
+.option {
+  border: 5px solid #fff;
+  border-radius: 30px;
+  padding: 20px;
+  background: white;
+  cursor: pointer;
+  font-size: 80px;
+  transition: transform 0.2s, background 0.3s;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.option:hover { transform: scale(1.1); }
+
+.correct { border-color: #4CAF50; background: #e8f5e9; }
+.wrong { border-color: #f44336; background: #ffebee; }
+
+.result { font-size: 80px; margin: 15px; height: 100px; }
+
+button {
+  font-size: 25px; padding: 15px 40px;
+  border: none; border-radius: 50px;
+  background: #ff9800; color: white; cursor: pointer;
+  box-shadow: 0 4px #e68a00;
+  margin-top: 20px;
+}
+
+button:active { box-shadow: none; transform: translateY(4px); }
+
+#student-name { font-size: 14px; color: #555; margin-top: 5px; }
+#start-balloon { font-size: 120px; margin: 20px; }
+</style>
+</head>
+
+<body>
+
+<!-- شاشة البداية -->
+<div id="start" class="screen active">
+  <h1>🎈 لعبة الحروف العربية بالأيموجي 🎈</h1>
+  <div id="start-balloon">🎈</div>
+  <div id="student-name">عمل الطالبة دانا صبرا</div>
+  <p style="font-size:30px;">اضغط ابدأ للمرح والتعلم!</p>
+  <button onclick="startGame()">ابدأ اللعب ▶️</button>
+</div>
+
+<!-- شاشة اللعبة -->
+<div id="game" class="screen">
+  <div class="letter" id="letter"></div>
+  <div class="options" id="options"></div>
+  <div class="result" id="result"></div>
+  <button onclick="next()">الحرف التالي ➡️</button>
+</div>
+
+<!-- شاشة النتيجة -->
+<div id="score-screen" class="screen">
+  <h1>🎉 النتيجة النهائية 🎉</h1>
+  <p id="score-text" style="font-size:30px;"></p>
+  <button onclick="restartGame()">إعادة اللعب 🔄</button>
+</div>
+
+<script>
+const data = [
+  { letter: "أ", correct: "🦁", choices: ["🦁","🍎"] },
+  { letter: "ب", correct: "🦆", choices: ["🦆","🐪"] },
+  { letter: "ت", correct: "🍎", choices: ["🍎","🐟"] },
+  { letter: "ث", correct: "🦊", choices: ["🦊","🐱"] },
+  { letter: "ج", correct: "🐪", choices: ["🐪","🦌"] },
+  { letter: "ح", correct: "🐎", choices: ["🐎","🦆"] },
+  { letter: "خ", correct: "🐑", choices: ["🐑","🐦"] },
+  { letter: "د", correct: "🐔", choices: ["🐔","🍌"] },
+  { letter: "ذ", correct: "🐺", choices: ["🐺","🐔"] },
+  { letter: "ر", correct: "🍓", choices: ["🍓","🍋"] },
+  { letter: "ز", correct: "🦒", choices: ["🦒","🦅"] },
+  { letter: "س", correct: "🐟", choices: ["🐟","🐝"] },
+  { letter: "ش", correct: "☀️", choices: ["☀️","🌙"] },
+  { letter: "ص", correct: "🦅", choices: ["🦅","🐘"] },
+  { letter: "ض", correct: "🐸", choices: ["🐸","🦁"] },
+  { letter: "ط", correct: "🛩️", choices: ["🛩️","🐎"] },
+  { letter: "ظ", correct: "📦", choices: ["📦","🐑"] },
+  { letter: "ع", correct: "🐦", choices: ["🐦","🦊"] },
+  { letter: "غ", correct: "🦌", choices: ["🦌","🐪"] },
+  { letter: "ف", correct: "🐘", choices: ["🐘","🍎"] },
+  { letter: "ق", correct: "🐱", choices: ["🐱","🐶"] },
+  { letter: "ك", correct: "⚽", choices: ["⚽","🍌"] },
+  { letter: "ل", correct: "🍋", choices: ["🍋","🐟"] },
+  { letter: "م", correct: "🍌", choices: ["🍌","🦆"] },
+  { letter: "ن", correct: "🐝", choices: ["🐝","🐪"] },
+  { letter: "هـ", correct: "🌙", choices: ["🌙","☀️"] },
+  { letter: "و", correct: "🌹", choices: ["🌹","🍎"] },
+  { letter: "ي", correct: "✋", choices: ["✋","🐱"] }
+];
+
+let index = 0;
+let correctCount = 0;
+
+function startGame() {
+  index = 0;
+  correctCount = 0;
+  document.getElementById("start").classList.remove("active");
+  document.getElementById("score-screen").classList.remove("active");
+  document.getElementById("game").classList.add("active");
+  show();
+}
+
+function show() {
+  if (index >= data.length) {
+    showScore();
+    return;
+  }
+
+  const item = data[index];
+  document.getElementById("letter").innerText = item.letter;
+  document.getElementById("result").innerText = "";
+
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  const shuffledChoices = [...item.choices].sort(() => Math.random() - 0.5);
+
+  shuffledChoices.forEach(emoji => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerText = emoji;
+    div.onclick = () => check(div, emoji === item.correct);
+    optionsDiv.appendChild(div);
+  });
+}
+
+function check(element, isCorrect) {
+  document.querySelectorAll(".option").forEach(o => o.onclick = null)
+
+  if (isCorrect) {
+    element.classList.add("correct");
+    document.getElementById("result").innerText = "✅";
+    correctCount++;
+  } else {
+    element.classList.add("wrong");
+    document.getElementById("result").innerText = "❌";
+  }
+}
+
+function next() {
+  index++;
+  show();
+}
+
+function showScore() {
+  document.getElementById("game").classList.remove("active");
+  document.getElementById("score-screen").classList.add("active");
+  document.getElementById("score-text").innerText = `لقد أجبت بشكل صحيح على ${correctCount} من ${data.length} حرف 🎉`;
+}
+
+function restartGame() {
+  startGame();
+}
+</script>
+
+</body>
+</html>
